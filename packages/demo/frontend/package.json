@@ -9,9 +9,9 @@
     "directory": "packages/demo/frontend"
   },
   "scripts": {
-    "build": "NODE_OPTIONS=--max-old-space-size=4096 vite build",
+    "build": "node init && NODE_OPTIONS=--max-old-space-size=4096 vite build",
     "clean": "rm -rf dist tsconfig.tsbuildinfo",
-    "dev": "vite",
+    "dev": "node init && vite",
     "preview": "vite preview",
     "lint": "eslint \"**/*.{ts,tsx}\" --fix --quiet && pnpm prettier \"**/*.{ts,tsx}\" --write --log-level=warn",
     "test": "vitest --run",

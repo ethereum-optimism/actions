@@ -22,12 +22,12 @@
     "README.md"
   ],
   "scripts": {
-    "build": "pnpm clean && tsc && resolve-tspaths && chmod +x dist/index.js",
+    "build": "node init && pnpm clean && tsc && resolve-tspaths && chmod +x dist/index.js",
     "clean": "rm -rf dist tsconfig.tsbuildinfo",
-    "dev": "tsx src/index.ts",
+    "dev": "node init && tsx src/index.ts",
     "lint": "eslint \"**/*.{ts,tsx}\" && prettier --check \"**/*.{ts,tsx}\"",
     "lint:fix": "eslint \"**/*.{ts,tsx}\" --fix && prettier \"**/*.{ts,tsx}\" --write --log-level=warn",
-    "start": "node dist/index.js",
+    "start": "node init && node dist/index.js",
     "test": "vitest --run",
     "typecheck": "tsc --noEmit"
   },

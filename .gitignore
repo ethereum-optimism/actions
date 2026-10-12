@@ -35,8 +35,6 @@ app/*/.env
 
 # misc
 .DS_Store
-.env
-.env.local
 .env.development.local
 .env.test.local
 .env.production.local
@@ -57,3 +55,4 @@ latest-faucet-deployment.json
 
 # per-developer local config (e.g., compound-engineering.local.md)
 *.local.md
+config.bat
