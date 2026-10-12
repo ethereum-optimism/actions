@@ -18,7 +18,7 @@
   "nx": {},
   "scripts": {
     "clean": "pnpm -r clean",
-    "dev": "mprocs --config mprocs.yml",
+    "dev": "node init && mprocs --config mprocs.yml",
     "lint": "pnpm -r lint",
     "lint:fix": "pnpm -r lint:fix",
     "release:publish": "pnpm install --frozen-lockfile && pnpm nx run-many --target=build && changeset publish",
