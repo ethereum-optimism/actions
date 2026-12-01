@@ -24,11 +24,11 @@ const content: LayerContentItem[] = [
     mobileHeightBuffer: 0,
     code: `// Make onchain Actions from any embedded wallet
 const wallet = await actions.wallet.toActionsWallet({
-  embeddedWallet
+  connectedWallet
 });
 
 // Create smart contract wallets
-const smartWallet = await actions.wallet.createSmartWallet({
+const { wallet: smartWallet } = await actions.wallet.createSmartWallet({
   signer: embeddedWallet
 });
 `,
@@ -43,13 +43,13 @@ const smartWallet = await actions.wallet.createSmartWallet({
     ],
     imageLabel: 'Supports lending providers:',
     code: `// Fetch live market data
-const markets = actions.lend.getMarkets(USDC);
+const markets = await actions.lend.getMarkets({ asset: USDC });
 
 // Lend assets, earn yield
-const receipt = wallet.lend.openPosition({
+const receipt = await wallet.lend.openPosition({
   amount: 1,
   asset: USDC,
-  ...ExampleMarket
+  marketId: ExampleMarket
 });`,
   },
   {
@@ -62,13 +62,13 @@ const receipt = wallet.lend.openPosition({
     ],
     imageLabel: 'Supported borrow providers:',
     code: `// Fetch live market data
-const markets = actions.borrow.getMarkets(ETH);
+const markets = await actions.borrow.getMarkets({ borrowAsset: USDC });
 
-// Borrow against lent collateral
-const receipt = wallet.borrow.openPosition({
-  amount: 1,
-  asset: ETH,
-  ...ExampleMarket
+// Borrow against collateral
+const receipt = await wallet.borrow.openPosition({
+  market: ExampleBorrowMarket,
+  borrowAmount: { amount: 1 },
+  collateralAmount: { amount: 2 }
 });`,
   },
   {
@@ -81,11 +81,11 @@ const receipt = wallet.borrow.openPosition({
     ],
     imageLabel: 'Supported swap providers:',
     code: `// Swap between tokens
-const receipt = wallet.swap.execute({
+const receipt = await wallet.swap.execute({
   amountIn: 1,
   assetIn: USDC,
   assetOut: ETH,
-  chainId: 10, // OP Mainnet
+  chainId: optimism.id,
 });`,
   },
   {
@@ -103,7 +103,7 @@ const receipt = wallet.send({
     description: 'Configure which assets you want to support.',
     mobileHeightBuffer: 0,
     code: `// Import popular assets
-import { USDC } from '@eth-optimism/actions-sdk/assets'
+import { USDC } from '@eth-optimism/actions-sdk'
 
 // Define custom assets
 export const CustomToken: Asset = {
@@ -142,7 +142,7 @@ const usdcBalance = await wallet.getBalance(CustomToken);`,
     code: `// Define chains once in a global config
 const OPTIMISM = {
   chainId: optimism.id,
-  rpcUrls: env.OPTIMISM_RPC_URL
+  rpcUrls: [env.OPTIMISM_RPC_URL],
   bundler: { // Bundle and sponsor txs with a gas paymaster
     type: 'simple' as const,
     url: env.OPTIMISM_BUNDLER_URL,

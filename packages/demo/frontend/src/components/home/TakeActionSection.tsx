@@ -12,33 +12,34 @@ function TakeActionSection({
   isOpen,
   onToggle,
 }: TakeActionSectionProps) {
-  const codeExample = `import { USDC, ETH, USDT } from '@eth-optimism/actions-sdk/assets'
+  const codeExample = `import { USDC, ETH } from '@eth-optimism/actions-sdk'
 
 // Fetch your preferred market for any asset
-const market = actions.lend.getMarket(USDC)
+const [market] = await actions.lend.getMarkets({ asset: USDC })
 
 // Enable asset lending in DeFi
-const receipt1 = wallet.lend.openPosition({
+const receipt1 = await wallet.lend.openPosition({
   amount: 1,
   asset: USDC,
-  ...market
+  marketId: market.marketId
 })
 
 // Manage user market positions
-const position = wallet.lend.getPosition(market)
+const position = await wallet.lend.getPosition({ marketId: market.marketId })
 
-// Use lent assets as collateral
-const receipt2 = wallet.borrow.openPosition({
-  amount: 1,
-  asset: USDT,
-  ...market
+// Borrow against collateral
+const receipt2 = await wallet.borrow.openPosition({
+  market: ExampleBorrowMarket,
+  borrowAmount: { amount: 1 },
+  collateralAmount: { amount: 2 }
 })
 
 // Swap between tokens onchain
-const receipt3 = wallet.swap.execute({
+const receipt3 = await wallet.swap.execute({
   amountIn: 1,
   assetIn: USDC,
   assetOut: ETH,
+  chainId: optimism.id,
 })
 
 // Easy, safe asset transfers
