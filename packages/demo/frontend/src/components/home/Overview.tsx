@@ -24,7 +24,7 @@ const content: LayerContentItem[] = [
     mobileHeightBuffer: 0,
     code: `// Make onchain Actions from any embedded wallet
 const wallet = await actions.wallet.toActionsWallet({
-  connectedWallet: embeddedWallet
+  connectedWallet
 });
 
 // Create smart contract wallets
