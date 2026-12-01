@@ -28,11 +28,8 @@ const wallet = await actions.wallet.toActionsWallet({
 });
 
 // Create smart contract wallets
-const signer = await actions.wallet.createSigner({
-  connectedWallet: embeddedWallet
-});
 const { wallet: smartWallet } = await actions.wallet.createSmartWallet({
-  signer
+  signer: embeddedWallet
 });
 `,
   },
