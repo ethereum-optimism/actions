@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { keccak256, toBytes } from 'viem'
 import type { SmartWallet } from '@eth-optimism/actions-sdk/react'
 import { useActions } from './useActions'
@@ -35,6 +35,15 @@ export function useTurnkeyWallet() {
   const [smartWallet, setSmartWallet] = useState<SmartWallet | null>(null)
   const [isCreating, setIsCreating] = useState(false)
   const [error, setError] = useState<Error | null>(null)
+  const signWith = embeddedWallet?.accounts[0]?.address
+  const signWithRef = useRef(signWith)
+  signWithRef.current = signWith
+  const userId = user?.userId
+
+  // A new login must not keep the previous user's smart wallet, or the page shows the old balances.
+  useEffect(() => {
+    setSmartWallet(null)
+  }, [authState, userId, signWith])
 
   useEffect(() => {
     async function createEmbeddedWallet() {
@@ -78,6 +87,8 @@ export function useTurnkeyWallet() {
           signer: signer,
         })
 
+        // The login changed while the wallet was being created, so this one is stale.
+        if (signWithRef.current !== embeddedWallet!.accounts[0].address) return
         setSmartWallet(result.wallet)
       } catch (err) {
         console.error('Failed to create smart wallet', err)
