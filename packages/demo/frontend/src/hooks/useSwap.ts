@@ -116,12 +116,19 @@ export function useSwap({ operations, activeTab }: UseSwapParams) {
     [isSwapping, operations, logActivity, queryClient],
   )
 
+  // Total balance lists every wallet asset, unlike the swap list which is limited to the swap allowlist.
+  const { assets: walletAssets } = useSwapAssets({
+    getConfiguredAssets: operations.getConfiguredAssets,
+    tokenBalances: walletTokenBalances,
+    enabled: true,
+  })
+
   const {
     tokenBalances,
     totalUsd,
     isLoading: isLoadingTotalBalance,
   } = useTotalBalance({
-    assets: swapAssets,
+    assets: walletAssets,
     getPrice: handleGetQuote,
   })
 

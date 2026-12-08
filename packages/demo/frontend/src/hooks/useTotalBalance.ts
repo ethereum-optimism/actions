@@ -3,6 +3,7 @@ import type { Address } from 'viem'
 import type { SupportedChainId } from '@eth-optimism/actions-sdk/react'
 import type { SwapAsset } from '@/hooks/useSwapAssets'
 import { displaySymbol, isStablecoin } from '@/utils/tokenDisplay'
+import { stubPriceUsd } from '@/utils/stubPrices' // retired by #482
 
 export interface TokenBalanceRow {
   symbol: string
@@ -86,7 +87,9 @@ export function useTotalBalance({ assets, getPrice }: UseTotalBalanceParams) {
           return { symbol, logo: asset.logo, balance, usdValue: balance }
         }
 
-        const price = prices.get(asset.asset.metadata.symbol) ?? 0
+        const price =
+          prices.get(asset.asset.metadata.symbol) ??
+          stubPriceUsd(asset.asset.metadata.symbol)
         return { symbol, logo: asset.logo, balance, usdValue: balance * price }
       })
       .filter((token) => token.balance > 0)
