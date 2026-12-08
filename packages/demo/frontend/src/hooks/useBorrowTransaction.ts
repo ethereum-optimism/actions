@@ -75,11 +75,13 @@ export function useBorrowTransaction() {
     try {
       let receipt
       if (mode === 'borrow') {
-        // Fresh open pledges the lend position; top-up (or Aave, which supplies collateral at lend time) skips pledging.
+        // Fresh Morpho open pledges the lend position; top-up and Aave skip pledging since Aave supplies collateral at lend time.
         const isTopUp = currentCollUsd > 0
+        const isAave = activeMarket.marketId.kind === 'aave-v3'
+        const needsPledge = !isTopUp && !isAave
         const freshOpenCollateralRaw = selectedLendPosition.depositedSharesRaw
         if (
-          !isTopUp &&
+          needsPledge &&
           (freshOpenCollateralRaw === null || freshOpenCollateralRaw <= 0n)
         ) {
           throw new Error(
@@ -89,10 +91,8 @@ export function useBorrowTransaction() {
         receipt = await handleTransaction('open', {
           marketId: activeMarket.marketId,
           borrowAmount: { amount: amountNum },
-          ...(!isTopUp &&
-          freshOpenCollateralRaw !== null &&
-          freshOpenCollateralRaw > 0n
-            ? { collateralAmount: { amountRaw: freshOpenCollateralRaw } }
+          ...(needsPledge
+            ? { collateralAmount: { amountRaw: freshOpenCollateralRaw! } }
             : {}),
           collateralAsset: undefined,
         })

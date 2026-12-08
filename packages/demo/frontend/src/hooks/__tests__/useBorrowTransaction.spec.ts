@@ -11,14 +11,12 @@ vi.mock('@/hooks/useActivityLogger', () => ({
   }),
 }))
 
-const market = {
-  marketId: {
-    kind: 'morpho-blue',
-    marketId: '0x' + 'a'.repeat(64),
-    chainId: 84532,
-  },
-  borrowAsset: { metadata: { symbol: 'OP_DEMO', decimals: 18 } },
-} as unknown as BorrowMarket
+function buildMarket(kind: string) {
+  return {
+    marketId: { kind, marketId: '0x' + 'a'.repeat(64), chainId: 84532 },
+    borrowAsset: { metadata: { symbol: 'OP_DEMO', decimals: 18 } },
+  } as unknown as BorrowMarket
+}
 
 const asset = { metadata: { symbol: 'OP_DEMO', decimals: 18 } } as Asset
 
@@ -29,7 +27,12 @@ function lendPosition(shares: bigint): MarketPosition {
   } as unknown as MarketPosition
 }
 
-async function runBorrow(currentCollUsd: number, shares: bigint) {
+async function runBorrow(
+  currentCollUsd: number,
+  shares: bigint,
+  kind = 'morpho-blue',
+) {
+  const market = buildMarket(kind)
   const handleTransaction = vi
     .fn()
     .mockResolvedValue({ marketId: market.marketId })
@@ -63,5 +66,11 @@ describe('useBorrowTransaction borrow collateral', () => {
     const handleTransaction = await runBorrow(0, 100n)
     const [, params] = handleTransaction.mock.calls[0]
     expect(params.collateralAmount).toEqual({ amountRaw: 100n })
+  })
+
+  it('does not pledge collateral on a fresh Aave open (supplied at lend time)', async () => {
+    const handleTransaction = await runBorrow(0, 100n, 'aave-v3')
+    const [, params] = handleTransaction.mock.calls[0]
+    expect(params).not.toHaveProperty('collateralAmount')
   })
 })
